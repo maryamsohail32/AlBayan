@@ -11,7 +11,9 @@ add GROQ_API_KEY under App settings -> Secrets (never commit it).
 
 import os
 import re
+from datetime import datetime, timedelta
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 import requests
 import streamlit as st
@@ -141,16 +143,37 @@ with tab_search:
         else:
             show_sources(matches, L["sources"], rtl)
 
+# --- Namaz timings, live countdown + reminders (free AlAdhan, no key) ---
+# Streamlit cannot push when the tab is closed, so reminders are an
+# in-app alert while open plus a downloadable .ics calendar file.
+# Later free phase: opt-in Telegram/email reminders.
+PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
+URDU = {"Fajr": "فجر", "Dhuhr": "ظہر", "Asr": "عصر",
+        "Maghrib": "مغرب", "Isha": "عشاء", "Sunrise": "طلوع آفتاب"}
 
-# --- Namaz timings + reminders (free AlAdhan API, no key) ---
-# Plan/limits: Streamlit cannot push notifications when the tab is
-# closed, so reminders are (1) an in-app next-prayer countdown/alert
-# while the app is open and (2) a downloadable .ics calendar file.
-# A later free phase could add opt-in Telegram/email reminders.
-from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
 
-PRAYERS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"]
+@st.cache_data(ttl=3600)
+def fetch_prayers(city, country, method, date=""):
+    url = "https://api.aladhan.com/v1/timingsByCity"
+    if date:
+        url += f"/{date}"
+    r = requests.get(url, params={"city": city, "country": country,
+                                   "method": method}, timeout=15)
+    r.raise_for_status()
+    return r.json()["data"]
+
+
+def schedule(data, day):
+    tz = ZoneInfo(data["meta"].get("timezone", "Asia/Karachi"))
+    out = []
+    for name in PRAYERS:
+        hhmm = data["timings"][name].split()[0]
+        when = datetime.strptime(hhmm, "%H:%M").replace(
+            year=day.year, month=day.month, day=day.day, tzinfo=tz)
+        out.append((name, when))
+    return out
+
+
 st.divider()
 st.header("🕌 Namaz timings / نماز کے اوقات")
 city = st.text_input("City / شہر", value="Karachi", key="city")
@@ -158,45 +181,74 @@ country = st.text_input("Country / ملک", value="Pakistan", key="country")
 method = st.selectbox("Calculation method", [1, 2, 3, 4, 5], index=0,
                       help="1 = Univ. of Islamic Sciences, Karachi")
 remind_min = st.slider("Remind me (minutes before, in-app)", 0, 60, 10)
-if st.button("Get prayer times", key="prayer_btn"):
-    try:
-        r = requests.get("https://api.aladhan.com/v1/timingsByCity",
-                         params={"city": city, "country": country,
-                                 "method": method}, timeout=15)
-        data = r.json()["data"]
-        timings, meta = data["timings"], data["meta"]
+try:
+    prayer_data = fetch_prayers(city, country, method)
+except Exception as exc:
+    prayer_data = None
+    st.error(f"Prayer times unavailable: {type(exc).__name__}")
+
+if prayer_data:
+    meta = prayer_data["meta"]
+    st.caption(f"{prayer_data['date']['readable']} · {meta.get('timezone')} · "
+               f"{meta['method']['name']} · Sunrise "
+               f"{prayer_data['timings']['Sunrise'].split()[0]} · aladhan.com")
+
+    @st.fragment(run_every="1s")
+    def countdown():
         tz = ZoneInfo(meta.get("timezone", "Asia/Karachi"))
         now = datetime.now(tz)
-        st.caption(f"{data['date']['readable']} · {meta.get('timezone')} · "
-                   f"{meta['method']['name']} · source: aladhan.com")
-        upcoming = []
-        for name in PRAYERS:
-            hhmm = timings[name].split()[0]
-            st.write(f"**{name}** — {hhmm}")
-            when = datetime.strptime(hhmm, "%H:%M").replace(
-                year=now.year, month=now.month, day=now.day, tzinfo=tz)
-            if when > now:
-                upcoming.append((when, name))
-        if upcoming:
-            when, name = min(upcoming)
-            mins = int((when - now).total_seconds() // 60)
-            st.success(f"Next: {name} at {when:%H:%M} (in {mins} min)")
-            if mins <= remind_min:
-                st.toast(f"🕌 {name} in {mins} minutes")
-                st.warning(f"Reminder: {name} in {mins} minutes.")
-        ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Al-Bayan//EN"]
-        for name in PRAYERS:
-            hhmm = timings[name].split()[0].replace(":", "")
-            stamp = f"{now:%Y%m%d}T{hhmm}00"
-            ics += ["BEGIN:VEVENT", f"UID:{name}-{stamp}@al-bayan",
-                    f"DTSTART;TZID={meta.get('timezone')}:{stamp}",
-                    f"SUMMARY:{name} prayer", "BEGIN:VALARM",
-                    f"TRIGGER:-PT{remind_min}M", "ACTION:DISPLAY",
-                    f"DESCRIPTION:{name} in {remind_min} minutes",
-                    "END:VALARM", "END:VEVENT"]
-        ics.append("END:VCALENDAR")
-        st.download_button("Download calendar reminders (.ics)",
-                           "\r\n".join(ics), file_name="al-bayan-prayers.ics",
-                           mime="text/calendar")
-    except Exception as exc:
-        st.error(f"Prayer times unavailable: {type(exc).__name__}")
+        today = schedule(prayer_data, now.date())
+        past = [(n, t) for n, t in today if t <= now]
+        future = [(n, t) for n, t in today if t > now]
+        if future:
+            next_name, next_at = future[0]
+            current_name, current_at = past[-1] if past else ("Isha", None)
+        else:  # after Isha: next is tomorrow's Fajr
+            current_name, current_at = past[-1]
+            tomorrow = now.date() + timedelta(days=1)
+            try:
+                tdata = fetch_prayers(city, country, method,
+                                      tomorrow.strftime("%d-%m-%Y"))
+                next_name, next_at = schedule(tdata, tomorrow)[0]
+            except Exception:
+                next_name, next_at = "Fajr", today[0][1] + timedelta(days=1)
+        left = max(int((next_at - now).total_seconds()), 0)
+        hh, rem = divmod(left, 3600)
+        mm, ss = divmod(rem, 60)
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Current prayer / موجودہ نماز",
+                  f"{current_name} {URDU[current_name]}")
+        c2.metric("Next / اگلی نماز", f"{next_name} {URDU[next_name]}",
+                  f"{next_at:%H:%M}")
+        c3.metric("Time remaining / باقی وقت", f"{hh:02d}:{mm:02d}:{ss:02d}")
+        if current_at:
+            total = (next_at - current_at).total_seconds()
+            done = (now - current_at).total_seconds()
+            st.progress(min(max(done / total, 0.0), 1.0) if total else 0.0)
+        for name, when in today:
+            mark = "▶ current" if name == current_name and past else ""
+            if name == next_name and future:
+                mark = "⏳ next"
+            st.write(f"**{name} {URDU[name]}** — {when:%H:%M} {mark}")
+        if 0 < left <= remind_min * 60:
+            flag = f"reminded-{next_name}-{next_at:%Y%m%d%H%M}"
+            if not st.session_state.get(flag):
+                st.session_state[flag] = True
+                st.toast(f"🕌 {next_name} in {mm + 1} minutes")
+            st.warning(f"Reminder: {next_name} at {next_at:%H:%M}.")
+
+    countdown()
+    tz_name = meta.get("timezone")
+    ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Al-Bayan//EN"]
+    for name, when in schedule(prayer_data, datetime.now(ZoneInfo(tz_name)).date()):
+        stamp = f"{when:%Y%m%dT%H%M%S}"
+        ics += ["BEGIN:VEVENT", f"UID:{name}-{stamp}@al-bayan",
+                f"DTSTART;TZID={tz_name}:{stamp}",
+                f"SUMMARY:{name} prayer", "BEGIN:VALARM",
+                f"TRIGGER:-PT{remind_min}M", "ACTION:DISPLAY",
+                f"DESCRIPTION:{name} in {remind_min} minutes",
+                "END:VALARM", "END:VEVENT"]
+    ics.append("END:VCALENDAR")
+    st.download_button("Download calendar reminders (.ics)",
+                       "\r\n".join(ics), file_name="al-bayan-prayers.ics",
+                       mime="text/calendar")
