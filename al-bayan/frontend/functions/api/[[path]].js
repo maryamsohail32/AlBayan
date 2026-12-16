@@ -58,13 +58,13 @@ async function searchVerses(keyword) {
   } catch { return []; }
 }
 const TOPICS = [
-  { id: 'patience', title_en: 'Patience (Sabr)', title_ur: 'صبر', subtitle_en: 'Verses on patience and perseverance', subtitle_ur: 'صبر اور استقامت کی آیات', icon: '🌿', ayaat: [[2,153],[2,155],[3,200],[39,10],[94,5]] },
-  { id: 'gratitude', title_en: 'Gratitude (Shukr)', title_ur: 'شکر', subtitle_en: 'Verses on thankfulness', subtitle_ur: 'شکر گزاری کی آیات', icon: '🤲', ayaat: [[2,152],[14,7],[31,12],[55,13]] },
-  { id: 'prayer', title_en: 'Prayer (Salah)', title_ur: 'نماز', subtitle_en: 'Verses on establishing prayer', subtitle_ur: 'نماز قائم کرنے کی آیات', icon: '🕌', ayaat: [[2,43],[2,153],[11,114],[29,45]] },
-  { id: 'charity', title_en: 'Charity (Sadaqah)', title_ur: 'صدقہ', subtitle_en: 'Verses on giving', subtitle_ur: 'صدقہ و خیرات کی آیات', icon: '💛', ayaat: [[2,261],[2,274],[9,60],[57,18]] },
-  { id: 'mercy', title_en: 'Mercy (Rahmah)', title_ur: 'رحمت', subtitle_en: 'Verses on Allah\'s mercy', subtitle_ur: 'اللہ کی رحمت کی آیات', icon: '🌙', ayaat: [[2,218],[7,156],[21,107],[39,53]] },
-  { id: 'forgiveness', title_en: 'Forgiveness', title_ur: 'مغفرت', subtitle_en: 'Verses on seeking forgiveness', subtitle_ur: 'مغفرت کی آیات', icon: '🕊️', ayaat: [[3,135],[4,110],[39,53],[71,10]] },
-  { id: 'knowledge', title_en: 'Knowledge', title_ur: 'علم', subtitle_en: 'Verses on seeking knowledge', subtitle_ur: 'علم حاصل کرنے کی آیات', icon: '📚', ayaat: [[2,269],[20,114],[39,9],[96,1]] },
+  { id: 'patience', title_en: 'Patience (Sabr)', title_ur: 'صبر', subtitle_en: 'Verses on patience and perseverance', subtitle_ur: 'صبر اور استقامت کی آیات', icon: '', ayaat: [[2,153],[2,155],[3,200],[39,10],[94,5]] },
+  { id: 'gratitude', title_en: 'Gratitude (Shukr)', title_ur: 'شکر', subtitle_en: 'Verses on thankfulness', subtitle_ur: 'شکر گزاری کی آیات', icon: '', ayaat: [[2,152],[14,7],[31,12],[55,13]] },
+  { id: 'prayer', title_en: 'Prayer (Salah)', title_ur: 'نماز', subtitle_en: 'Verses on establishing prayer', subtitle_ur: 'نماز قائم کرنے کی آیات', icon: '', ayaat: [[2,43],[2,153],[11,114],[29,45]] },
+  { id: 'charity', title_en: 'Charity (Sadaqah)', title_ur: 'صدقہ', subtitle_en: 'Verses on giving', subtitle_ur: 'صدقہ و خیرات کی آیات', icon: '', ayaat: [[2,261],[2,274],[9,60],[57,18]] },
+  { id: 'mercy', title_en: 'Mercy (Rahmah)', title_ur: 'رحمت', subtitle_en: 'Verses on Allah\'s mercy', subtitle_ur: 'اللہ کی رحمت کی آیات', icon: '', ayaat: [[2,218],[7,156],[21,107],[39,53]] },
+  { id: 'forgiveness', title_en: 'Forgiveness', title_ur: 'مغفرت', subtitle_en: 'Verses on seeking forgiveness', subtitle_ur: 'مغفرت کی آیات', icon: '', ayaat: [[3,135],[4,110],[39,53],[71,10]] },
+  { id: 'knowledge', title_en: 'Knowledge', title_ur: 'علم', subtitle_en: 'Verses on seeking knowledge', subtitle_ur: 'علم حاصل کرنے کی آیات', icon: '', ayaat: [[2,269],[20,114],[39,9],[96,1]] },
 ];
 const STOP = new Set('what does quran say about the a an and or of to in on for is are was were tell me please explain meaning verse verses ayah surah islam islamic allah prophet muhammad how why when who which can i we you he she they it this that with from into do did done have has had be been being will would should could may might must shall'.split(' '));
 const SYNONYMS = { sabr: 'patience', shukr: 'gratitude', namaz: 'prayer', salah: 'prayer', salat: 'prayer', roza: 'fasting', sawm: 'fasting', zakat: 'charity', sadaqah: 'charity', rahmah: 'mercy', ilm: 'knowledge', dua: 'supplication', jannah: 'paradise', akhirah: 'hereafter', parents: 'parents', mother: 'mother', father: 'father', honesty: 'truth', truthfulness: 'truth' };
@@ -155,7 +155,7 @@ export async function onRequest(context) {
       }));
       return json({ query: q, count: results.length, results, matches: results });
     }
-    if (path === 'topics/list') return json(TOPICS.map(({ ayaat, ...t }) => ({ ...t, ayah_count: ayaat.length })));
+    if (path === 'topics/list') return json(TOPICS.map(({ ayaat, ...t }) => ({ ...t, name_en: t.title_en, name_ur: t.title_ur, name: t.title_en, title: t.title_en, description_en: t.subtitle_en, description_ur: t.subtitle_ur, ayah_count: ayaat.length })));
     m = path.match(/^topics\/([a-z-]+)\/ayaat$/);
     if (m) {
       const topic = TOPICS.find(t => t.id === m[1]);
