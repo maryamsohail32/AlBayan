@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maryam Al-Bayan — Namaz Timings & Cited Search</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#0f2e2a;color:#f4f1e6}main{max-width:900px;margin:auto;padding:24px}h1{color:#d4af37}.card{background:#173f38;border:1px solid #2a5a50;border-radius:14px;padding:18px;margin:16px 0}input,button{padding:10px;border-radius:8px;border:0}button{background:#d4af37;font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.prayer{background:#0f2e2a;padding:14px;border-radius:10px;text-align:center}.prayer b{font-size:1.3em;display:block}.next{outline:2px solid #d4af37}#countdown{font-size:2em;color:#d4af37}a{color:#d4af37}.cite{color:#cbbd8a;font-size:.9em}</style></head>
+<body><main>
+<p><a href="/">← Maryam Al-Bayan home</a></p>
+<h1>Namaz Timings &amp; Cited Qur'an Search</h1>
+<section class="card"><h2>Prayer times</h2>
+<label>City <input id="city" value="Karachi"></label>
+<label>Country <input id="country" value="Pakistan"></label>
+<button id="load">Load timings</button>
+<p id="meta">Loading…</p><p>Next prayer: <strong id="nextName">—</strong></p>
+<div id="countdown">--:--:--</div><div class="grid" id="times"></div>
+<p class="cite">Source: AlAdhan Prayer Times API (University of Islamic Sciences, Karachi method). Times are calculated; please confirm with your local masjid.</p></section>
+<section class="card"><h2>Cited search (retrieval)</h2>
+<p>Search the English Qur'an text and read the matching verses with their Surah and ayah citations. This is retrieval only — no uncited generated answers.</p>
+<input id="q" placeholder="e.g. patience" size="28"> <button id="search">Search</button>
+<div id="results"></div>
+<p class="cite">Source: AlQuran Cloud search API.</p></section>
+</main><script>
+const names=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];let timer;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){
+ const city=document.getElementById('city').value.trim(),country=document.getElementById('country').value.trim();
+ const url='https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country='+encodeURIComponent(country)+'&method=1';
+ try{const r=await fetch(url),j=await r.json(),t=j.data.timings,d=j.data.date;
+ document.getElementById('meta').textContent=city+', '+country+' — '+d.readable+' ('+d.hijri.day+' '+d.hijri.month.en+' '+d.hijri.year+' AH)';
+ document.getElementById('times').innerHTML=names.map(n=>'<div class="prayer" id="p-'+n+'">'+n+'<b>'+esc(t[n].slice(0,5))+'</b></div>').join('');
+ clearInterval(timer);
+ const tick=()=>{const now=new Date();let next=null;
+  for(const n of names){if(n==='Sunrise')continue;const[h,m]=t[n].slice(0,5).split(':').map(Number);const at=new Date(now);at.setHours(h,m,0,0);if(at>now){next={n,at};break;}}
+  if(!next){const[h,m]=t.Fajr.slice(0,5).split(':').map(Number);const at=new Date(now);at.setDate(at.getDate()+1);at.setHours(h,m,0,0);next={n:'Fajr (tomorrow)',at};}
+  document.getElementById('nextName').textContent=next.n;
+  names.forEach(n=>{const el=document.getElementById('p-'+n);if(el)el.classList.toggle('next',next.n.startsWith(n));});
+  let s=Math.max(0,Math.floor((next.at-now)/1000));const pad=x=>String(x).padStart(2,'0');
+  document.getElementById('countdown').textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);};
+ tick();timer=setInterval(tick,1000);
+ }catch(e){document.getElementById('meta').textContent='Could not load prayer times. Check city/country and try again.';}}
+document.getElementById('load').onclick=load;load();
+async function search(){
+ const q=document.getElementById('q').value.trim(),box=document.getElementById('results');if(!q)return;
+ box.innerHTML='<p>Searching…</p>';
+ try{const r=await fetch('https://api.alquran.cloud/v1/search/'+encodeURIComponent(q)+'/all/en'),j=await r.json();
+ const matches=(j.data&&j.data.matches)||[];
+ box.innerHTML=matches.length?matches.slice(0,10).map(m=>'<article class="card"><p>'+esc(m.text)+'</p><p class="cite">— Qur\'an '+m.surah.number+':'+m.numberInSurah+' (Surah '+esc(m.surah.englishName)+'), '+esc(m.edition.englishName)+'</p></article>').join(''):'<p>No matches found. Try another keyword.</p>';
+ }catch(e){box.innerHTML='<p>Search failed. Please try again.</p>';}}
+document.getElementById('search').onclick=search;
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')search();});
+</script></body></html>
