@@ -117,7 +117,7 @@ export async function onRequest(context) {
   const path = (Array.isArray(params.path) ? params.path.join('/') : params.path || '').replace(/\/+$/, '');
   try {
     if (path === 'health' || path === '') return json({ ok: true, service: 'maryam-al-bayan-worker', cited_rag: true });
-    if (path === 'quran/stats') return json({ total_surahs: 114, total_ayahs: 6236, total_ayaat: 6236, surahs: 114, ayaat: 6236, topics: TOPICS.length, languages: 8 });
+    if (path === 'quran/stats') return json({ total_surahs: 114, total_ayahs: 6236, total_ayaat: 6236, surahs: 114, ayaat: 6236, topics: TOPICS.length, languages: 8, juz: 30, words: 77430, letters: 323015 });
     if (path === 'quran/votd') {
       const day = Math.floor(Date.now() / 86400000);
       return json(await fetchAyah(String((day % 6236) + 1)));
