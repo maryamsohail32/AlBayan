@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { fetchVOTD, fetchStats } from '../utils/api'
 
 const QUICK = [
-  { text: "Explain Ayatul Kursi (2:255)",          ur: "آیت الکرسی کی تفسیر" },
-  { text: "Tafseer of Surah Al-Fatiha",            ur: "سورۃ الفاتحہ کی تفسیر" },
+  { text: "Read Ayatul Kursi (2:255) with citation",          ur: "آیت الکرسی کی تفسیر" },
+  { text: "Read Surah Al-Fatiha (1:1) with citation",            ur: "سورۃ الفاتحہ کی تفسیر" },
   { text: "What does Quran say about patience?",   ur: "صبر کے بارے میں قرآن" },
   { text: "Ayaat about gratitude (Shukr)",         ur: "شکر کی آیات" },
-  { text: "What is Tawakkul in the Quran?",        ur: "توکل قرآن میں" },
+  { text: "What does the Quran say about trust in Allah?",        ur: "توکل قرآن میں" },
   { text: "Day of Judgment — key Ayaat",           ur: "قیامت کی آیات" },
 ]
 
@@ -41,7 +41,7 @@ export default function HomePage() {
       <div style={{ textAlign:'center', padding:'2rem 0 1.5rem' }}>
         <div className="arabic-text" style={{ fontSize:'3rem', color:'var(--em-l)', marginBottom:'0.25rem' }}>البيان</div>
         <h1 style={{ fontSize:'1.75rem', fontWeight:700, color:'var(--text)', margin:'0 0 0.4rem' }}>Al-Bayan</h1>
-        <p style={{ color:'var(--muted)', marginBottom:'0.25rem' }}>Your Quranic Tafseer & Translation Companion</p>
+        <p style={{ color:'var(--muted)', marginBottom:'0.25rem' }}>Quranic Translation and Cited Verse Companion</p>
         <p className="urdu-text" style={{ color:'var(--muted)', fontSize:'0.9rem' }}>قرآن کریم کی تفسیر و ترجمہ — اردو اور انگریزی میں</p>
       </div>
 
@@ -88,7 +88,7 @@ export default function HomePage() {
           {/* Header */}
           <div style={{ padding:'0.75rem 1.25rem', borderBottom:'1px solid var(--border)', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
             <div style={{ display:'flex', alignItems:'center', gap:'0.5rem' }}>
-              <span style={{ fontSize:'1rem' }}>🌟</span>
+              <span style={{ fontSize:'1rem' }}></span>
               <span style={{ fontSize:'0.8rem', fontWeight:600, color:'var(--gold-l)', textTransform:'uppercase', letterSpacing:'0.08em' }}>Verse of the Day</span>
             </div>
             <div style={{ display:'flex', alignItems:'center', gap:'0.5rem' }}>
@@ -122,7 +122,7 @@ export default function HomePage() {
           <div style={{ padding:'0.75rem 1.25rem', display:'flex', gap:'0.5rem' }}>
             <button className="btn-em" style={{ fontSize:'0.8rem' }}
               onClick={() => go(`Give me the full tafseer of ${votd.surah_name_en} ${votd.surah_number}:${votd.ayah_number} in both English and Urdu`)}>
-              📖 Full Tafseer
+               Full Tafseer
             </button>
             <button className="btn-ghost" style={{ fontSize:'0.8rem' }}
               onClick={() => navigate('/quran')}>
@@ -145,7 +145,7 @@ export default function HomePage() {
               onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--em)'}
               onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
             >
-              <span style={{ color:'var(--em-l)', marginRight:'0.4rem' }}>✦</span>
+              <span style={{ color:'var(--em-l)', marginRight:'0.4rem' }}></span>
               <span style={{ fontSize:'0.85rem', color:'var(--text)' }}>{q.text}</span>
               <p className="urdu-text" style={{ fontSize:'0.68rem', color:'var(--muted)', marginTop:'0.25rem' }}>{q.ur}</p>
             </button>
