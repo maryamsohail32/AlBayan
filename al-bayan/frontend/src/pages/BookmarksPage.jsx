@@ -43,10 +43,10 @@ export default function BookmarksPage() {
 
       {!loading && bms.length === 0 && (
         <div style={{ textAlign:'center', paddingTop:'4rem' }}>
-          <div style={{ fontSize:'3rem', marginBottom:'1rem' }}>🔖</div>
+          <div style={{ fontSize:'3rem', marginBottom:'1rem' }}></div>
           <h2 style={{ color:'var(--text)', marginBottom:'0.5rem' }}>No Bookmarks Yet</h2>
           <p style={{ color:'var(--muted)', fontSize:'0.875rem', marginBottom:'1.5rem' }}>
-            Open any Ayah in the Quran Browser and tap ☆ to save it here.
+            Open any Ayah in the Quran Browser and select Bookmark to save it here.
           </p>
           <button className="btn-em" onClick={() => navigate('/quran')}>Browse Quran</button>
         </div>
@@ -67,7 +67,7 @@ export default function BookmarksPage() {
               </div>
               <button onClick={() => remove(b.id)}
                 style={{ background:'rgba(255,255,255,0.15)', border:'none', borderRadius:'0.5rem', padding:'0.25rem 0.6rem', color:'#fff', cursor:'pointer', fontSize:'0.75rem' }}>
-                🗑 Remove
+                 Remove
               </button>
             </div>
 
@@ -98,7 +98,7 @@ export default function BookmarksPage() {
             <div style={{ padding:'0.65rem 1.25rem' }}>
               <button className="btn-em" style={{ fontSize:'0.78rem' }}
                 onClick={() => navigate('/chat', { state: { initialMessage: `Full tafseer of Surah ${b.surah_name} ${b.surah_number}:${b.ayah_number} in English and Urdu` } })}>
-                📖 Get Tafseer
+                 Get Tafseer
               </button>
             </div>
           </div>
