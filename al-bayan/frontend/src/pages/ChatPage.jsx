@@ -80,7 +80,7 @@ export default function ChatPage() {
       {/* Top bar */}
       <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0.75rem 1.25rem', background:'var(--surf)', borderBottom:'1px solid var(--border)', flexShrink:0 }}>
         <div>
-          <div style={{ fontWeight:600, fontSize:'0.95rem', color:'var(--text)' }}>Tafseer Chat</div>
+          <div style={{ fontWeight:600, fontSize:'0.95rem', color:'var(--text)' }}>Cited Verse Chat</div>
           <div className="urdu-text" style={{ fontSize:'0.65rem', color:'var(--muted)' }}>تفسیر و ترجمہ</div>
         </div>
         <button className="btn-ghost" onClick={newChat} style={{ display:'flex', alignItems:'center', gap:'0.4rem', fontSize:'0.8rem' }}>
@@ -178,12 +178,12 @@ export default function ChatPage() {
             rows={1}
           />
           <button className="btn-em" onClick={() => sendMessage()} disabled={isLoading || !input.trim()}
-            style={{ padding:'0.65rem 1.1rem', flexShrink:0 }}>
+            style={{ padding:'0.65rem 1.1rem', flexShrink:0 }}>Send
             
           </button>
         </div>
         <p style={{ textAlign:'center', fontSize:'0.7rem', color:'var(--muted)', marginTop:'0.4rem' }}>
-          Cited verse retrieval via Cloudflare Worker • Tafseer: Ibn Kathir, Ma'ariful Quran
+          Cited verse retrieval via Cloudflare Worker · Source: AlQuran Cloud
         </p>
       </div>
     </div>
