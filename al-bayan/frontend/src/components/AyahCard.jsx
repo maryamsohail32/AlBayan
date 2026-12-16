@@ -57,11 +57,11 @@ export default function AyahCard({ ayah, onAskTafseer }) {
         <div style={{ display:'flex', gap:'0.4rem', alignItems:'center' }}>
           {ayah.audio_url && (
             <button onClick={handleAudio} style={{ background:'rgba(255,255,255,0.15)', border:'none', borderRadius:'0.5rem', padding:'0.3rem 0.5rem', color:'#fff', cursor:'pointer', fontSize:'0.8rem' }}>
-              {playing ? '⏸' : '▶'}
+              {playing ? 'Pause' : 'Play'}
             </button>
           )}
           <button onClick={handleBookmark} style={{ background: bookmarked ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.15)', border:'none', borderRadius:'0.5rem', padding:'0.3rem 0.5rem', color:'#fff', cursor:'pointer', fontSize:'0.8rem' }}>
-            {bookmarked ? '🔖' : '☆'}
+            {bookmarked ? '' : ''}
           </button>
           <div className="arabic-text" style={{ fontSize:'0.85rem', color:'rgba(255,255,255,0.8)', lineHeight:1.2 }}>
             {ayah.surah_name_ar}
@@ -92,7 +92,7 @@ export default function AyahCard({ ayah, onAskTafseer }) {
       {onAskTafseer && (
         <div style={{ padding:'0.75rem 1.25rem' }}>
           <button className="btn-em" onClick={() => onAskTafseer(ayah)} style={{ display:'flex', alignItems:'center', gap:'0.4rem' }}>
-            <span>📖</span> Get Full Tafseer
+            <span></span> Get Full Tafseer
           </button>
         </div>
       )}
