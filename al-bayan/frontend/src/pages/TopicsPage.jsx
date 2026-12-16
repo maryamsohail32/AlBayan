@@ -53,7 +53,7 @@ export default function TopicsPage() {
   }
 
   function tafseer(ayah) {
-    navigate('/chat', { state: { initialMessage: `Give full tafseer of Surah ${ayah.surah_name_en} ${ayah.surah_number}:${ayah.ayah_number || ayah.number} in English and Urdu` } })
+    navigate('/chat', { state: { initialMessage: `Read with citation Surah ${ayah.surah_name_en} ${ayah.surah_number}:${ayah.ayah_number || ayah.number} in English and Urdu` } })
   }
 
   const BtnTab = ({ id, label }) => (
@@ -70,8 +70,8 @@ export default function TopicsPage() {
       {/* Sidebar */}
       <div style={{ width:240, flexShrink:0, display:'flex', flexDirection:'column', background:'var(--surf)', borderRight:'1px solid var(--border)' }}>
         <div style={{ display:'flex', gap:'4px', padding:'0.5rem', borderBottom:'1px solid var(--border)' }}>
-          <BtnTab id="browse" label="📚 Browse" />
-          <BtnTab id="discover" label="🔍 Discover" />
+          <BtnTab id="browse" label=" Browse" />
+          <BtnTab id="discover" label=" Discover" />
         </div>
 
         {tab === 'browse' ? (
@@ -100,7 +100,7 @@ export default function TopicsPage() {
             <form onSubmit={handleDiscover} style={{ display:'flex', flexDirection:'column', gap:'0.5rem' }}>
               <input className="input-field" placeholder="e.g. honesty, charity…" value={discoverQ} onChange={e=>setDiscoverQ(e.target.value)} />
               <button className="btn-em" type="submit" disabled={discovering} style={{ width:'100%' }}>
-                {discovering ? 'Searching…' : '🔍 Find Ayaat'}
+                {discovering ? 'Searching…' : ' Find Ayaat'}
               </button>
             </form>
           </div>
@@ -114,7 +114,7 @@ export default function TopicsPage() {
           {/* Browse empty */}
           {tab==='browse' && !selected && (
             <div style={{ textAlign:'center', paddingTop:'5rem' }}>
-              <div style={{ fontSize:'3rem', marginBottom:'1rem' }}>🗂️</div>
+              <div style={{ fontSize:'3rem', marginBottom:'1rem' }}></div>
               <h2 style={{ color:'var(--text)', marginBottom:'0.5rem' }}>Browse Topics</h2>
               <p style={{ color:'var(--muted)', fontSize:'0.875rem' }}>Select a topic from the left panel</p>
               <p className="urdu-text" style={{ color:'var(--muted)', fontSize:'0.8rem', marginTop:'0.5rem' }}>بائیں طرف سے موضوع منتخب کریں</p>
@@ -159,11 +159,11 @@ export default function TopicsPage() {
                 )}
                 {topicData.suggested_reading_order && (
                   <p style={{ fontSize:'0.8rem', color:'var(--muted)', borderLeft:'3px solid var(--em)', paddingLeft:'0.75rem', fontStyle:'italic', marginBottom:'0.75rem' }}>
-                    📖 {topicData.suggested_reading_order}
+                     {topicData.suggested_reading_order}
                   </p>
                 )}
                 <button className="btn-em" onClick={() => navigate('/chat', { state: { initialMessage: `Comprehensive tafseer of all Ayaat about ${selected.name} (${selected.name_ur}) in English and Urdu` } })}>
-                  💬 Full Tafseer of All Ayaat
+                   Full Tafseer of All Ayaat
                 </button>
               </div>
 
@@ -175,7 +175,7 @@ export default function TopicsPage() {
 
               {ayaatDetails.map((ayah, i) => (
                 <div key={i} className="animate-fade-in">
-                  {ayah.note && <p style={{ fontSize:'0.75rem', color:'var(--muted)', marginBottom:'0.4rem', paddingLeft:'0.25rem' }}>📌 {ayah.note}</p>}
+                  {ayah.note && <p style={{ fontSize:'0.75rem', color:'var(--muted)', marginBottom:'0.4rem', paddingLeft:'0.25rem' }}> {ayah.note}</p>}
                   <AyahCard ayah={ayah} onAskTafseer={tafseer} />
                 </div>
               ))}
@@ -185,7 +185,7 @@ export default function TopicsPage() {
           {/* Discover results */}
           {tab==='discover' && !discovered && !discovering && (
             <div style={{ textAlign:'center', paddingTop:'5rem' }}>
-              <div style={{ fontSize:'3rem', marginBottom:'1rem' }}>🔍</div>
+              <div style={{ fontSize:'3rem', marginBottom:'1rem' }}></div>
               <h2 style={{ color:'var(--text)', marginBottom:'0.5rem' }}>Discover Ayaat</h2>
               <p style={{ color:'var(--muted)', fontSize:'0.875rem' }}>Enter any topic in the left panel</p>
             </div>
