@@ -183,7 +183,7 @@ export default function ChatPage() {
           </button>
         </div>
         <p style={{ textAlign:'center', fontSize:'0.7rem', color:'var(--muted)', marginTop:'0.4rem' }}>
-          Powered by Groq AI • Tafseer: Ibn Kathir, Ma'ariful Quran
+          Cited verse retrieval via Cloudflare Worker • Tafseer: Ibn Kathir, Ma'ariful Quran
         </p>
       </div>
     </div>
