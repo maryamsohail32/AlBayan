@@ -121,8 +121,8 @@ export default function HomePage() {
           {/* Actions */}
           <div style={{ padding:'0.75rem 1.25rem', display:'flex', gap:'0.5rem' }}>
             <button className="btn-em" style={{ fontSize:'0.8rem' }}
-              onClick={() => go(`Give me the full tafseer of ${votd.surah_name_en} ${votd.surah_number}:${votd.ayah_number} in both English and Urdu`)}>
-               Full Tafseer
+              onClick={() => go(`Give me the Read with citation of ${votd.surah_name_en} ${votd.surah_number}:${votd.ayah_number} in both English and Urdu`)}>
+               Read with citation
             </button>
             <button className="btn-ghost" style={{ fontSize:'0.8rem' }}
               onClick={() => navigate('/quran')}>
