@@ -136,7 +136,7 @@ export async function onRequest(context) {
       const editions = ['quran-uthmani', ...langs.map(l => EDITIONS[l] || 'en.asad')].join(',');
       const j = await getJSON(API + '/surah/' + m[1] + '/editions/' + editions);
       const [first, ...rest] = j.data;
-      const ayahs = first.ayahs.map((a, i) => ayahShape([a, ...rest.map(e => e.ayahs[i])].map((x, k) => ({ ...x, surah: j.data[k] }))));
+      const ayahs = first.ayahs.map((a, i) => ayahShape([a, ...rest.map(e => e.ayahs[i])].map((x, k) => ({ ...x, surah: { number: j.data[k].number, englishName: j.data[k].englishName, name: j.data[k].name }, edition: j.data[k].edition }))));
       return json({
         number: first.number, name_en: first.englishName, name_ar: first.name,
         name_meaning: first.englishNameTranslation, revelation_type: first.revelationType,
