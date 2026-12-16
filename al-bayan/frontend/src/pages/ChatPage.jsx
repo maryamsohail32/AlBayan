@@ -6,12 +6,12 @@ import toast from 'react-hot-toast'
 import { streamChat } from '../utils/api'
 
 const SUGGESTED = [
-  "Explain Surah Al-Ikhlas (112) with full tafseer",
-  "Tafseer of Ayatul Kursi (2:255) in English and Urdu",
-  "What are the 5 pillars of Islam in the Quran?",
+  "Read Surah Al-Ikhlas (112:1) with citation",
+  "Read Ayatul Kursi (2:255) in English and Urdu",
+  "What does the Quran say about prayer?",
   "Ayaat about forgiveness and Allah's mercy",
   "What does the Quran say about rizq (sustenance)?",
-  "Surah Yusuf — key lessons and tafseer",
+  "Read Surah Yusuf (12:4) with citation",
 ]
 
 export default function ChatPage() {
@@ -108,7 +108,7 @@ export default function ChatPage() {
                     onMouseEnter={e => { e.currentTarget.style.borderColor='var(--em)'; e.currentTarget.style.color='var(--text)' }}
                     onMouseLeave={e => { e.currentTarget.style.borderColor='var(--border)'; e.currentTarget.style.color='var(--muted)' }}
                   >
-                    <span style={{ color:'var(--em-l)', marginRight:'0.4rem' }}>✦</span>{s}
+                    <span style={{ color:'var(--em-l)', marginRight:'0.4rem' }}></span>{s}
                   </button>
                 ))}
               </div>
@@ -150,7 +150,7 @@ export default function ChatPage() {
                       {msg.content && (
                         <button onClick={() => copy(msg.content)}
                           style={{ marginTop:'0.5rem', background:'none', border:'none', color:'var(--muted)', cursor:'pointer', fontSize:'0.72rem', display:'flex', alignItems:'center', gap:'0.25rem', padding:0 }}>
-                          📋 Copy
+                           Copy
                         </button>
                       )}
                     </div>
@@ -179,7 +179,7 @@ export default function ChatPage() {
           />
           <button className="btn-em" onClick={() => sendMessage()} disabled={isLoading || !input.trim()}
             style={{ padding:'0.65rem 1.1rem', flexShrink:0 }}>
-            ➤
+            
           </button>
         </div>
         <p style={{ textAlign:'center', fontSize:'0.7rem', color:'var(--muted)', marginTop:'0.4rem' }}>
