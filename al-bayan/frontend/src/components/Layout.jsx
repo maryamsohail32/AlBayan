@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 const NAV = [
   { path:'/',          label:'Home',          labelUr:'ہوم',         icon:HomeIcon },
-  { path:'/chat',      label:'Tafseer Chat',  labelUr:'تفسیر چیٹ',  icon:ChatIcon },
+  { path:'/chat',      label:'Cited Verse Chat',  labelUr:'تفسیر چیٹ',  icon:ChatIcon },
   { path:'/topics',    label:'Topics',        labelUr:'موضوعات',    icon:TagIcon },
   { path:'/quran',     label:'Quran Browser', labelUr:'قرآن براؤزر',icon:BookIcon },
   { path:'/bookmarks', label:'Bookmarks',     labelUr:'بُک مارکس',  icon:BookmarkIcon },
@@ -58,7 +58,7 @@ export default function Layout({ children }) {
               </Link>
             )
           })}
-        </nav>
+        <a href="/namaz.html" style={{display:'flex',alignItems:'center',gap:'0.75rem',padding:'0.65rem 0.875rem',borderRadius:'0.75rem',textDecoration:'none',color:'var(--muted)',fontSize:'0.85rem',fontWeight:500}}>Namaz Timings & Countdown</a></nav>
 
         {/* Bismillah footer */}
         <div style={{ padding:'1rem', borderTop:'1px solid var(--border)' }}>
