@@ -55,7 +55,7 @@ export default function QuranBrowserPage() {
   }
 
   function tafseer(ayah) {
-    navigate('/chat', { state: { initialMessage: `Full tafseer of Surah ${ayah.surah_name_en} ${ayah.surah_number}:${ayah.ayah_number || ayah.number} in English and Urdu` } })
+    navigate('/chat', { state: { initialMessage: `Read with citation Surah ${ayah.surah_name_en} ${ayah.surah_number}:${ayah.ayah_number || ayah.number} in English and Urdu` } })
   }
 
   const BtnTab = ({ id, label }) => (
@@ -72,8 +72,8 @@ export default function QuranBrowserPage() {
       {/* Sidebar */}
       <div style={{ width:240, flexShrink:0, display:'flex', flexDirection:'column', background:'var(--surf)', borderRight:'1px solid var(--border)' }}>
         <div style={{ display:'flex', gap:4, padding:'0.5rem', borderBottom:'1px solid var(--border)' }}>
-          <BtnTab id="surah" label="📚 Surahs" />
-          <BtnTab id="jump"  label="🔎 Jump" />
+          <BtnTab id="surah" label=" Surahs" />
+          <BtnTab id="jump"  label=" Jump" />
         </div>
 
         {tab==='surah' ? (
@@ -179,7 +179,7 @@ export default function QuranBrowserPage() {
                   </div>
                 )}
                 <button className="btn-em" onClick={() => navigate('/chat', { state: { initialMessage: `Overview and tafseer introduction of Surah ${surahData.surah_name_en} in English and Urdu` } })}>
-                  💬 Surah Overview & Tafseer
+                   Surah Overview & Tafseer
                 </button>
               </div>
 
