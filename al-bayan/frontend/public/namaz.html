@@ -1,24 +1,99 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Maryam Al-Bayan — Namaz Timings & Cited Search</title>
-<style>body{font-family:system-ui,sans-serif;margin:0;background:#0f2e2a;color:#f4f1e6}main{max-width:900px;margin:auto;padding:24px}h1{color:#d4af37}.card{background:#173f38;border:1px solid #2a5a50;border-radius:14px;padding:18px;margin:16px 0}input,button{padding:10px;border-radius:8px;border:0}button{background:#d4af37;font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.prayer{background:#0f2e2a;padding:14px;border-radius:10px;text-align:center}.prayer b{font-size:1.3em;display:block}.next{outline:2px solid #d4af37}#countdown{font-size:2em;color:#d4af37}a{color:#d4af37}.cite{color:#cbbd8a;font-size:.9em}</style></head>
-<body><main>
-<p><a href="/">← Maryam Al-Bayan home</a></p>
-<h1>Namaz Timings &amp; Cited Qur'an Search</h1>
-<section class="card"><h2>Prayer times</h2>
-<label>City <input id="city" value="Karachi"></label>
-<label>Country <input id="country" value="Pakistan"></label>
-<button id="load">Load timings</button>
-<p id="meta">Loading…</p><p>Next prayer: <strong id="nextName">—</strong></p>
-<div id="countdown">--:--:--</div><div class="grid" id="times"></div>
-<p class="cite">Source: AlAdhan Prayer Times API (University of Islamic Sciences, Karachi method). Times are calculated; please confirm with your local masjid.</p></section>
-<section class="card"><h2>Cited search (retrieval)</h2>
-<p>Search the English Qur'an text and read the matching verses with their Surah and ayah citations. This is retrieval only — no uncited generated answers.</p>
-<input id="q" placeholder="e.g. patience" size="28"> <button id="search">Search</button>
-<div id="results"></div>
-<p class="cite">Source: AlQuran Cloud search API.</p></section>
-</main><script>
+<title>Namaz Timings & Countdown | Al-Bayan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f0d;--surf:#111917;--surf2:#1a2420;--surf3:#1f2d28;--border:#2a3d35;--text:#e8f5f0;--muted:#7aad95;--em:#059669;--em-l:#10b981;--gold:#d97706;--gold-l:#f59e0b;--arabic:#86efac}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.geo-bg{background-color:var(--bg);background-image:radial-gradient(circle at 1px 1px,rgba(5,150,105,.12) 1px,transparent 0);background-size:32px 32px}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:260px;min-width:260px;background:var(--surf);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.25rem 1rem;gap:.25rem;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:.75rem;padding:.5rem .5rem 1.25rem;border-bottom:1px solid var(--border);margin-bottom:1rem}
+.logo-box{width:40px;height:40px;background:linear-gradient(135deg,var(--em),#064e3b);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Amiri',serif;font-size:1.4rem;color:#fff;box-shadow:0 4px 16px rgba(5,150,105,.35)}
+.logo-name{font-weight:800;font-size:1.05rem;letter-spacing:-.02em;line-height:1.1}
+.logo-ar{font-family:'Amiri',serif;color:var(--gold-l);font-size:1rem;line-height:1.2}
+.nav-item{display:flex;align-items:center;gap:.75rem;padding:.65rem .875rem;border-radius:.75rem;color:var(--muted);font-size:.85rem;font-weight:500;transition:all .15s}
+.nav-item:hover{background:var(--surf2);color:var(--text)}
+.nav-item.active{background:rgba(5,150,105,.18);color:var(--em-l);border:1px solid rgba(5,150,105,.35)}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+.nav-ur{margin-left:auto;font-family:'Amiri',serif;font-size:.95rem;opacity:.8}
+.sidebar-foot{margin-top:auto;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.72rem;line-height:1.5;padding-left:.5rem;padding-right:.5rem}
+main{flex:1;min-width:0;padding:2rem;max-width:1100px}
+.eyebrow{color:var(--gold-l);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .4rem}
+h1{font-size:1.9rem;font-weight:800;letter-spacing:-.02em;margin:0 0 .4rem}
+h2{font-size:1.05rem;font-weight:700;margin:0 0 .75rem}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 1.5rem;line-height:1.6}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:.875rem;padding:1.25rem;margin-bottom:1.25rem}
+.controls{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end;margin-bottom:1rem}
+label{font-size:.78rem;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:.35rem}
+input{background:var(--surf2);border:1px solid var(--border);border-radius:.75rem;color:var(--text);padding:.65rem .9rem;font-family:inherit;font-size:.9rem;outline:none}
+input:focus{border-color:var(--em)}
+.btn{background:var(--em);color:#fff;border:0;border-radius:.75rem;padding:.65rem 1.25rem;font-family:inherit;font-weight:700;font-size:.9rem;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--em-l)}
+.meta{color:var(--muted);font-size:.88rem;margin:0 0 .5rem}
+.next-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:1rem;margin:.75rem 0 1.25rem}
+.next-name{font-size:1.1rem;font-weight:800;color:var(--gold-l)}
+#countdown{font-size:2.4rem;font-weight:800;letter-spacing:.02em;color:var(--em-l);font-variant-numeric:tabular-nums;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem}
+.prayer{background:var(--surf2);border:1px solid var(--border);border-radius:.875rem;padding:1rem;text-align:center;color:var(--muted);font-size:.85rem;font-weight:600}
+.prayer b{display:block;color:var(--text);font-size:1.35rem;font-weight:800;margin-top:.35rem;font-variant-numeric:tabular-nums}
+.prayer.next{border-color:var(--gold);background:rgba(217,119,6,.12)}
+.prayer.next b{color:var(--gold-l)}
+.cite{color:var(--muted);font-size:.78rem;line-height:1.6;margin:1rem 0 0}
+.result{background:var(--surf2);border:1px solid var(--border);border-radius:.875rem;padding:1rem 1.1rem;margin-top:.75rem;line-height:1.7}
+.result .ref{color:var(--gold-l);font-size:.8rem;font-weight:700;margin-top:.5rem}
+.search-row{display:flex;flex-wrap:wrap;gap:.75rem}.search-row input{flex:1;min-width:220px}
+@media(max-width:820px){.sidebar{display:none}main{padding:1.25rem}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <a class="logo" href="/">
+    <span class="logo-box">ب</span>
+    <span><span class="logo-name">Al-Bayan</span><br><span class="logo-ar">البيان</span></span>
+  </a>
+  <nav>
+    <a class="nav-item" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Home<span class="nav-ur">ہوم</span></a>
+    <a class="nav-item" href="/chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>Cited Verse Chat<span class="nav-ur">حوالہ جاتی چیٹ</span></a>
+    <a class="nav-item" href="/topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8" cy="8" r="1.4"/></svg>Topics<span class="nav-ur">موضوعات</span></a>
+    <a class="nav-item" href="/quran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></svg>Quran Browser<span class="nav-ur">قرآن</span></a>
+    <a class="nav-item" href="/bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Bookmarks<span class="nav-ur">نشانات</span></a>
+    <a class="nav-item active" href="/namaz.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Namaz Timings &amp; Countdown<span class="nav-ur">نماز</span></a>
+  </nav>
+  <div class="sidebar-foot">Cited verse retrieval via Cloudflare Worker. Verses are quoted with Qur'an references; always verify with authentic sources.</div>
+</aside>
+<main class="geo-bg">
+  <p class="eyebrow">Prayer Times</p>
+  <h1>Namaz Timings &amp; Countdown</h1>
+  <p class="sub">Daily prayer times with a live countdown to the next prayer, followed by cited Qur'an search.</p>
+  <section class="card">
+    <h2>Prayer Times</h2>
+    <div class="controls">
+      <label>City<input id="city" value="Karachi"></label>
+      <label>Country<input id="country" value="Pakistan"></label>
+      <button class="btn" id="load" type="button">Load Timings</button>
+    </div>
+    <p class="meta" id="meta">Loading prayer times...</p>
+    <div class="next-row"><span>Next prayer</span><span class="next-name" id="nextName">-</span><span id="countdown">--:--:--</span></div>
+    <div class="grid" id="times"></div>
+    <p class="cite">Source: AlAdhan Prayer Times API, University of Islamic Sciences, Karachi calculation method. Times are calculated; please confirm with your local masjid.</p>
+  </section>
+  <section class="card">
+    <h2>Cited Qur'an Search</h2>
+    <p class="sub" style="margin-bottom:1rem">Search the English Qur'an text and read matching verses with their Surah and ayah citations. This is retrieval only, with no uncited generated answers.</p>
+    <div class="search-row"><input id="q" placeholder="Search a keyword, for example patience"><button class="btn" id="search" type="button">Search</button></div>
+    <div id="results"></div>
+    <p class="cite">Source: AlQuran Cloud search API.</p>
+  </section>
+</main>
+</div>
+<script>
 const names=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];let timer;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function load(){
@@ -36,15 +111,17 @@ async function load(){
   let s=Math.max(0,Math.floor((next.at-now)/1000));const pad=x=>String(x).padStart(2,'0');
   document.getElementById('countdown').textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);};
  tick();timer=setInterval(tick,1000);
- }catch(e){document.getElementById('meta').textContent='Could not load prayer times. Check city/country and try again.';}}
+ }catch(e){document.getElementById('meta').textContent='Could not load prayer times. Check the city and country, then try again.';}}
 document.getElementById('load').onclick=load;load();
 async function search(){
  const q=document.getElementById('q').value.trim(),box=document.getElementById('results');if(!q)return;
- box.innerHTML='<p>Searching…</p>';
+ box.innerHTML='<p class="meta" style="margin-top:1rem">Searching...</p>';
  try{const r=await fetch('https://api.alquran.cloud/v1/search/'+encodeURIComponent(q)+'/all/en'),j=await r.json();
  const matches=(j.data&&j.data.matches)||[];
- box.innerHTML=matches.length?matches.slice(0,10).map(m=>'<article class="card"><p>'+esc(m.text)+'</p><p class="cite">— Qur\'an '+m.surah.number+':'+m.numberInSurah+' (Surah '+esc(m.surah.englishName)+'), '+esc(m.edition.englishName)+'</p></article>').join(''):'<p>No matches found. Try another keyword.</p>';
- }catch(e){box.innerHTML='<p>Search failed. Please try again.</p>';}}
+ box.innerHTML=matches.length?matches.slice(0,10).map(m=>'<article class="result"><div>'+esc(m.text)+'</div><div class="ref">Qur\'an '+m.surah.number+':'+m.numberInSurah+' · Surah '+esc(m.surah.englishName)+' · '+esc(m.edition.englishName)+'</div></article>').join(''):'<p class="meta" style="margin-top:1rem">No matches found. Try another keyword.</p>';
+ }catch(e){box.innerHTML='<p class="meta" style="margin-top:1rem">Search failed. Please try again.</p>';}}
 document.getElementById('search').onclick=search;
 document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')search();});
-</script></body></html>
+</script>
+</body>
+</html>
