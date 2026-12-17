@@ -1,6 +1,25 @@
-# Deploying Al-Bayan (free only, no card)
+# Deploying Al-Bayan
 
-## Option A — Streamlit Community Cloud (recommended, free)
+## Live deployment — Cloudflare Pages
+
+The live app is **https://maryam-al-bayan.pages.dev/**, deployed on
+Cloudflare Pages from this repository:
+
+- Root directory: `al-bayan/frontend`
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Cited verse retrieval runs in the Cloudflare Pages Function
+  (Worker) at `al-bayan/frontend/functions/api/[[path]].js`.
+  It retrieves verses with references from AlQuran Cloud; it is
+  retrieval, not a scholar or generative tafseer, and uses no paid
+  AI model.
+- Namaz timings and the next-prayer countdown use the free
+  AlAdhan API (University of Islamic Sciences, Karachi method).
+
+The Streamlit notes below describe an alternative/legacy way to
+run `streamlit_app.py`; they are not the live deployment above.
+
+## Alternative — Streamlit Community Cloud (free)
 
 1. Go to https://share.streamlit.io and sign in with GitHub
    (`maryamsohail32`). No payment card is required.
@@ -18,7 +37,7 @@
 5. Free apps sleep after inactivity and wake on the next visit;
    SQLite/bookmarks from the Flask app are **not** used here.
 
-## Option B — Hugging Face Spaces (free CPU)
+## Alternative — Hugging Face Spaces (free CPU)
 
 Create a Streamlit Space, point it at this repo / copy
 `streamlit_app.py` + `requirements.txt`, and add `GROQ_API_KEY`
@@ -38,29 +57,19 @@ under Space **Settings → Variables and secrets**.
   the tab is closed — a later free phase could add opt-in
   Telegram/email reminders.
 
-## Known gaps in the existing Flask + React app (`al-bayan/`)
+## Known gaps in the legacy Flask app (`al-bayan/backend/`)
+
+These gaps are in the legacy backend, not in the live Cloudflare
+deployment above.
 
 - `backend/routes/chat.py` is **not RAG**: it sends the question
   straight to Groq with no retrieval and no structured citations.
 - `backend/app.py`: `debug=True`, hardcoded port 5000 (no `PORT`
   env), CORS limited to localhost, no module-level `app` for
   `gunicorn app:app`.
-- `frontend/src/utils/api.js` uses `/api` (Vite dev proxy to
-  localhost:5000 only); there is no `VITE_API_URL` for deploys.
 - Quran search is English-only (`en.sahih`); no Urdu search,
   caching, or source/edition attribution in responses.
 - Topics are LLM-generated ayah references, cached without
   validating them against AlQuran Cloud.
 - No tests, CI, LICENSE, `.env.example`, rate limiting, or auth;
   SQLite bookmarks are shared/ephemeral on free hosts.
-- Root `README.md` starts with a stray shell line, uses
-  `YOUR_USERNAME` in the clone URL, and its Render/Vercel steps
-  do not match the nested `al-bayan/` paths.
-
-## Next steps (in order)
-
-1. Deploy Option A and add the Groq secret.
-2. Fix README clone URL/paths and remove the stray first line.
-3. Port cited retrieval into `chat.py` (return `sources[]`), add
-   Urdu search + edition attribution, lower temperature.
-4. Add tests + GitHub Actions CI; add `.env.example`.
