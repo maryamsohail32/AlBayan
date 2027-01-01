@@ -11,3 +11,10 @@ Before releasing a timing change, verify:
 5. Any difference from a local masjid timetable is explained as a method or location difference, not hidden.
 
 Do not claim a time is authoritative for every user; encourage checking local timetables for congregational prayer.
+
+## Edge cases to recheck
+
+- Travelling to a new city or time zone refreshes the location, date, and countdown together; stale times from the previous city are never shown as current.
+- A daylight-saving transition day is checked against a local timetable for that exact date, not the day before or after.
+- At the exact minute of a prayer, the countdown moves on to the following prayer instead of sitting at zero.
+- If timings cannot be refreshed, the app says so and dates any cached times rather than presenting them as today's.
